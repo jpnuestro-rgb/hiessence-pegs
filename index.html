@@ -29,26 +29,26 @@ h1 small{font:500 12px Inter,sans-serif;color:var(--mut);margin-left:6px}
 main{position:fixed;inset:0;padding-top:var(--hh,64px)}
 .pane{height:100%;overflow-y:auto;display:none}
 #feed{scroll-snap-type:y mandatory;overscroll-behavior:contain}
-.slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center;align-items:center;gap:14px;padding:12px}
-.phone{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
-.phone iframe{position:absolute;left:0;width:100%;border:0;top:-56px;height:calc(100% + 206px);background:#000}
+.slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center;align-items:center;padding:12px}
+.post{width:min(440px,100%,calc((100dvh - var(--hh,64px) - 230px) * .8));display:flex;flex-direction:column;background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.media{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;background:#111}
+.media iframe{position:absolute;left:-1px;top:-55px;width:calc(100% + 2px);height:calc(100% + 360px);border:0;background:#000}
 .ph{position:absolute;inset:0;display:grid;place-items:center;color:#fff9;font-size:13px}
-.info{position:absolute;left:0;right:0;bottom:0;padding:44px 14px calc(14px + env(safe-area-inset-bottom));color:#fff;background:linear-gradient(transparent,#000d 45%);pointer-events:none}
-.info b{font-weight:600}
-.pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#fff2;font-size:12px}
-.info p{margin:6px 0 0;font-size:13px;line-height:1.4}
-.info .idea{color:#f3d9b8}
-.tag{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:99px;background:#000a;color:#fff;font-size:12px;font-weight:600;pointer-events:none}
-.side{display:flex;flex-direction:column;gap:14px;align-self:flex-end;padding-bottom:30px}
-.side button,.side a{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#262626;color:var(--ink);font-size:22px;text-decoration:none}
-.side .ok{background:var(--yes);color:#fff}
-.side .x{background:var(--no);color:#fff}
-.side span{display:block;text-align:center;font-size:11px;color:var(--mut);margin-top:3px}
+.tag{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:99px;background:#000a;color:#fff;font-size:12px;font-weight:600;pointer-events:none;z-index:2}
+.acts{display:flex;align-items:center;gap:10px;padding:10px 12px 4px}
+.acts button,.acts a{height:40px;padding:0 14px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;background:#262626;color:var(--ink);font-size:14px;text-decoration:none}
+.acts .ok{background:var(--yes);color:#fff}
+.acts .x{background:var(--no);color:#fff}
+.acts .sp{flex:1}
+.desc{padding:6px 12px 14px;font-size:14px;line-height:1.45}
+.desc b{font-weight:600}
+.desc p{margin:6px 0 0;color:#dcdcdc}
+.desc .mut{color:var(--mut)}
+.desc .idea{color:var(--acc)}
+.pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#262626;font-size:12px;color:var(--mut)}
 @media (max-width:620px){
- .slide{padding:0;gap:0}
- .phone{border-radius:0;aspect-ratio:auto;width:100%}
- .side{position:absolute;right:10px;bottom:170px;padding:0;z-index:5}
- .side span{color:#fff}
+ .slide{padding:0}
+ .post{border-radius:0;border:0;width:min(100%,calc((100dvh - var(--hh,64px) - 200px) * .8))}
  h1 small{display:none}
 }
 .empty{height:100%;display:grid;place-items:center;text-align:center;padding:30px;color:var(--mut)}
@@ -57,8 +57,8 @@ main{position:fixed;inset:0;padding-top:var(--hh,64px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:3px;max-width:1240px;margin:0 auto}
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pin{background:var(--card);overflow:hidden}
-.frame{position:relative;overflow:hidden;background:#000;aspect-ratio:9/16}
-.frame iframe{display:block;width:100%;border:0;margin-top:-56px;height:calc(100% + 206px)}
+.frame{position:relative;overflow:hidden;background:#111;aspect-ratio:4/5}
+.frame iframe{position:absolute;left:-1px;top:-55px;width:calc(100% + 2px);height:calc(100% + 360px);border:0}
 .meta{padding:10px 12px 12px}
 .meta .v{float:right;color:var(--acc);font-weight:600;font-size:13px}
 .meta p{margin:6px 0 0;font-size:13px;color:var(--mut)}
@@ -136,15 +136,11 @@ function render(){
 function renderFeed(){
  const list=feed.filter(pass),f=$("#feed");
  if(!list.length){f.innerHTML='<div class="empty"><div><h2>Ubos na for today</h2><p>Babalik ang bagong pegs pag nakahanap ulit ang Muse.</p></div></div>';return}
- f.innerHTML=list.map(p=>`<section class="slide" data-id="${p.id}">
-  <div class="phone"><div class="ph">Loading reel…</div><iframe data-src="${esc(emb(p.code))}" allow="autoplay; encrypted-media" title="Reel by ${esc(p.account)}"></iframe>
-   <span class="tag">${esc(p.lane||"Peg")}</span>
-   <div class="info"><b>@${esc(p.account)}</b>${p.views?`<span class="pill">${fmt(p.views)} views</span>`:""}<span class="pill">score ${esc(p.score)}</span>
-    ${p.hook?`<p>Hook: ${esc(p.hook)}</p>`:""}${p.why?`<p>${esc(p.why)}</p>`:""}${p.idea?`<p class="idea">hiessēnce: ${esc(p.idea)}</p>`:""}</div></div>
-  <div class="side">
-   <div><button class="ok" data-a="approved" aria-label="Approve">♥</button><span>Approve</span></div>
-   <div><button class="x" data-a="passed" aria-label="Pass">✕</button><span>Pass</span></div>
-   <div><a href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Open on Instagram">↗</a><span>IG</span></div>
+ f.innerHTML=list.map(p=>`<section class="slide" data-id="${p.id}"><div class="post">
+  <div class="media"><div class="ph">Loading reel…</div><iframe data-src="${esc(emb(p.code))}" allow="autoplay; encrypted-media" title="Reel by ${esc(p.account)}"></iframe><span class="tag">${esc(p.lane||"Peg")}</span></div>
+  <div class="acts"><button class="ok" data-a="approved">♥ Approve</button><button class="x" data-a="passed">✕ Pass</button><span class="sp"></span><a href="${esc(p.url)}" target="_blank" rel="noopener">IG ↗</a></div>
+  <div class="desc"><b>@${esc(p.account)}</b>${p.views?`<span class="pill">${fmt(p.views)} views</span>`:""}<span class="pill">score ${esc(p.score)}</span>
+   ${p.hook?`<p>Hook: ${esc(p.hook)}</p>`:""}${p.why?`<p class="mut">${esc(p.why)}</p>`:""}${p.idea?`<p class="idea">hiessēnce: ${esc(p.idea)}</p>`:""}</div>
   </div></section>`).join("");
  f.scrollTop=0;observe();
 }
