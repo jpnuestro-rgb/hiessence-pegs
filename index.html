@@ -133,22 +133,40 @@ function render(){
  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
  tab==="feed"?renderFeed():renderBoard();hh();
 }
-function renderFeed(){
- const list=feed.filter(pass),f=$("#feed");
+function renderFeed(){renderFeedInto($("#feed"));$("#feed").scrollTop=0;observe()}
+function renderFeedInto(f){
+ const list=feed.filter(pass);
  if(!list.length){f.innerHTML='<div class="empty"><div><h2>Ubos na for today</h2><p>Babalik ang bagong pegs pag nakahanap ulit ang Muse.</p></div></div>';return}
  f.innerHTML=list.map(p=>`<section class="slide" data-id="${p.id}"><div class="post">
   <div class="media"><div class="ph">Loading reel…</div><iframe data-src="${esc(emb(p.code))}" allow="autoplay; encrypted-media" title="Reel by ${esc(p.account)}"></iframe><span class="tag">${esc(p.lane||"Peg")}</span></div>
-  <div class="acts"><button class="ok" data-a="approved">♥ Approve</button><button class="x" data-a="passed">✕ Pass</button><span class="sp"></span><a href="${esc(p.url)}" target="_blank" rel="noopener">IG ↗</a></div>
+  <div class="acts"><button class="ok" data-a="approved">♥ Approve</button><span class="sp"></span><a href="${esc(p.url)}" target="_blank" rel="noopener">IG ↗</a></div>
   <div class="desc"><b>@${esc(p.account)}</b>${p.views?`<span class="pill">${fmt(p.views)} views</span>`:""}<span class="pill">score ${esc(p.score)}</span>
    ${p.hook?`<p>Hook: ${esc(p.hook)}</p>`:""}${p.why?`<p class="mut">${esc(p.why)}</p>`:""}${p.idea?`<p class="idea">hiessēnce: ${esc(p.idea)}</p>`:""}</div>
   </div></section>`).join("");
- f.scrollTop=0;observe();
 }
 let io;
+const seenAt={},done=new Set();
 function observe(){
  io?.disconnect();
- io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=e.target.querySelector("iframe");if(i&&!i.src)i.src=i.dataset.src}}),{root:$("#feed"),rootMargin:"100% 0px"});
+ io=new IntersectionObserver(es=>es.forEach(e=>{
+  const id=e.target.dataset.id;
+  if(e.isIntersecting){const i=e.target.querySelector("iframe");if(i&&!i.src)i.src=i.dataset.src;seenAt[id]=Date.now();if(!e.target.nextElementSibling)more()}
+  else if(seenAt[id]&&e.boundingClientRect.top<0&&!done.has(id)&&Date.now()-seenAt[id]>1200){done.add(id);skip(id)}
+ }),{root:$("#feed"),threshold:.6});
  document.querySelectorAll(".slide").forEach(s=>io.observe(s));
+}
+async function skip(id){
+ await sb.from("pegs").update({status:"passed",decided_at:new Date().toISOString()}).eq("id",id).eq("status","new");
+ feed=feed.filter(p=>p.id!=id);$("#nNew").textContent=feed.length||"";
+}
+let loading=false;
+async function more(){
+ if(loading)return;loading=true;
+ const have=new Set([...document.querySelectorAll(".slide")].map(s=>s.dataset.id));
+ const f=await sb.from("feed_today").select("*");
+ const add=(f.data||[]).filter(p=>!have.has(String(p.id))&&!done.has(String(p.id))&&pass(p));
+ if(add.length){feed=feed.concat(add);const box=$("#feed"),tmp=document.createElement("div");const keep=feed;feed=add;renderFeedInto(tmp);feed=keep;[...tmp.children].forEach(c=>box.appendChild(c));observe()}
+ loading=false;
 }
 function renderBoard(){
  const list=board.filter(pass);
@@ -159,6 +177,7 @@ function renderBoard(){
   <div class="row"><a href="${esc(p.url)}" target="_blank" rel="noopener">Open sa IG</a><button data-copy="${esc(p.url)}">Copy link</button>${admin?`<button data-un="${p.id}">Remove</button>`:""}</div></div></div>`).join(""):'<p class="note">Wala pang approved na pegs.</p>';
 }
 async function decide(id,status){
+ done.add(String(id));
  const s=document.querySelector(`.slide[data-id="${id}"]`),n=s?.nextElementSibling;
  const {error}=await sb.from("pegs").update({status,decided_at:new Date().toISOString()}).eq("id",id);
  if(error){toast("Hindi na save, subukan ulit");return}
