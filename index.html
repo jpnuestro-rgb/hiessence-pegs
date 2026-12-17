@@ -139,7 +139,7 @@ function renderFeed(){
  f.innerHTML=list.map(p=>`<section class="slide" data-id="${p.id}">
   <div class="phone"><div class="ph">Loading reel…</div><iframe data-src="${esc(emb(p.code))}" allow="autoplay; encrypted-media" title="Reel by ${esc(p.account)}"></iframe>
    <span class="tag">${esc(p.lane||"Peg")}</span>
-   <div class="info"><b>@${esc(p.account)}</b><span class="pill">${fmt(p.views)} views</span><span class="pill">score ${esc(p.score)}</span>
+   <div class="info"><b>@${esc(p.account)}</b>${p.views?`<span class="pill">${fmt(p.views)} views</span>`:""}<span class="pill">score ${esc(p.score)}</span>
     ${p.hook?`<p>Hook: ${esc(p.hook)}</p>`:""}${p.why?`<p>${esc(p.why)}</p>`:""}${p.idea?`<p class="idea">hiessēnce: ${esc(p.idea)}</p>`:""}</div></div>
   <div class="side">
    <div><button class="ok" data-a="approved" aria-label="Approve">♥</button><span>Approve</span></div>
@@ -158,7 +158,7 @@ function renderBoard(){
  const list=board.filter(pass);
  $("#grid").innerHTML=list.length?list.map(p=>`<div class="pin">
   <div class="frame"><iframe src="${esc(emb(p.code))}" loading="lazy" title="Reel by ${esc(p.account)}"></iframe></div>
-  <div class="meta"><span class="v">${fmt(p.views)}</span><b>@${esc(p.account)}</b>
+  <div class="meta">${p.views?`<span class="v">${fmt(p.views)}</span>`:""}<b>@${esc(p.account)}</b>
   ${p.hook?`<p class="hk">Hook: ${esc(p.hook)}</p>`:""}${p.why?`<p>${esc(p.why)}</p>`:""}${p.idea?`<p>hiessēnce: ${esc(p.idea)}</p>`:""}
   <div class="row"><a href="${esc(p.url)}" target="_blank" rel="noopener">Open sa IG</a><button data-copy="${esc(p.url)}">Copy link</button>${admin?`<button data-un="${p.id}">Remove</button>`:""}</div></div></div>`).join(""):'<p class="note">Wala pang approved na pegs.</p>';
 }
