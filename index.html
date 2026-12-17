@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#efebe4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pegs">
+<title>hiessēnce Pegs</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efebe4;--card:#fbf9f5;--ink:#1d1b18;--mut:#6f6a62;--acc:#8a5a3c;--yes:#2f6b4f;--no:#9b3b30}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid #00000012}
+h1{font:600 24px/1 "Cormorant Garamond",serif;margin:0}
+h1 small{font:500 12px Inter,sans-serif;color:var(--mut);margin-left:6px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs,.chips{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button,.chips button,.link{padding:8px 14px;border-radius:99px;background:#0000000d;color:var(--ink);min-height:38px}
+.chips button{font-size:13px;padding:6px 12px;min-height:32px}
+.on{background:var(--ink)!important;color:var(--bg)!important}
+.link{font-size:13px;background:none;color:var(--mut);text-decoration:underline}
+main{position:fixed;inset:0;padding-top:var(--hh,64px)}
+.pane{height:100%;overflow-y:auto;display:none}
+#feed{scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center;align-items:center;gap:14px;padding:12px}
+.phone{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;background:#000;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px #0000002a}
+.phone iframe{position:absolute;left:0;width:100%;border:0;top:-56px;height:calc(100% + 206px);background:#000}
+.ph{position:absolute;inset:0;display:grid;place-items:center;color:#fff9;font-size:13px}
+.info{position:absolute;left:0;right:0;bottom:0;padding:44px 14px calc(14px + env(safe-area-inset-bottom));color:#fff;background:linear-gradient(transparent,#000d 45%);pointer-events:none}
+.info b{font-weight:600}
+.pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#fff2;font-size:12px}
+.info p{margin:6px 0 0;font-size:13px;line-height:1.4}
+.info .idea{color:#f3d9b8}
+.tag{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:99px;background:#fffd;color:var(--ink);font-size:12px;font-weight:600;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:14px;align-self:flex-end;padding-bottom:30px}
+.side button,.side a{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);box-shadow:0 4px 14px #0000001a;font-size:22px;text-decoration:none}
+.side .ok{background:var(--yes);color:#fff}
+.side .x{background:var(--no);color:#fff}
+.side span{display:block;text-align:center;font-size:11px;color:var(--mut);margin-top:3px}
+@media (max-width:620px){
+ .slide{padding:0;gap:0}
+ .phone{border-radius:0;aspect-ratio:auto;width:100%}
+ .side{position:absolute;right:10px;bottom:170px;padding:0;z-index:5}
+ .side span{color:#fff}
+ h1 small{display:none}
+}
+.empty{height:100%;display:grid;place-items:center;text-align:center;padding:30px;color:var(--mut)}
+.empty h2{font:600 30px/1.1 "Cormorant Garamond",serif;color:var(--ink);margin:0 0 8px}
+#board{padding:16px}
+.grid{columns:4 230px;column-gap:14px;max-width:1240px;margin:0 auto}
+.pin{break-inside:avoid;margin:0 0 14px;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px #00000010}
+.frame{position:relative;overflow:hidden;background:#000;height:400px}
+.frame iframe{display:block;width:100%;border:0;margin-top:-56px;height:calc(100% + 206px)}
+.meta{padding:10px 12px 12px}
+.meta .v{float:right;color:var(--acc);font-weight:600;font-size:13px}
+.meta p{margin:6px 0 0;font-size:13px;color:var(--mut)}
+.meta .hk{color:var(--ink)}
+.row{display:flex;gap:8px;margin-top:10px}
+.row a,.row button{flex:1;text-align:center;padding:8px;border-radius:10px;background:#0000000d;color:var(--ink);text-decoration:none;font-size:13px}
+.note{max-width:1240px;margin:0 auto 14px;color:var(--mut);font-size:13px}
+#login{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#0006;padding:16px}
+#login form{background:var(--card);border-radius:18px;padding:22px;width:min(380px,100%);display:grid;gap:10px}
+#login h2{font:600 28px/1.1 "Cormorant Garamond",serif;margin:0}
+#login input{padding:12px;border-radius:10px;border:1px solid #0002;background:#fff;font-size:16px}
+#login .go{padding:12px;border-radius:10px;background:var(--ink);color:var(--bg)}
+#login .msg{font-size:13px;color:var(--mut);min-height:1em}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:50;transition:transform .25s}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header id="hd">
+ <h1>hiessēnce Pegs <small id="who">Peg Board</small></h1>
+ <div class="bar">
+  <div class="chips" id="chips"></div>
+  <div class="tabs" id="tabs" hidden>
+   <button data-t="feed">Feed <span id="nNew"></span></button>
+   <button data-t="board">Board</button>
+  </div>
+  <button class="link" id="auth">Pol login</button>
+ </div>
+</header>
+<main>
+ <div class="pane" id="feed"></div>
+ <div class="pane" id="board"><p class="note" id="bnote">Approved pegs ni Pol. Tap ang video para i play dito mismo. Kopyahin ang link para sa Peg reference ng script mo.</p><div class="grid" id="grid"></div></div>
+</main>
+<div id="login"><form id="lf">
+ <h2>Pol login</h2>
+ <input id="em" type="email" autocomplete="username" placeholder="Email" value="jpnuestro@hiessence.co" required>
+ <input id="pw" type="password" autocomplete="current-password" placeholder="Password" minlength="8" required>
+ <button class="go" type="submit">Log in</button>
+ <button class="link" type="button" id="su">Wala pang account? Gumawa</button>
+ <button class="link" type="button" id="cl">Cancel</button>
+ <div class="msg" id="lmsg"></div>
+</form></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const sb=supabase.createClient("https://mjyzsxjfppuhvkqspjvn.supabase.co","sb_publishable_PaNvwhPdrj15wZ00QBny4A_SJXP49Oy");
+const ADMIN="jpnuestro@hiessence.co";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const emb=c=>"https://www.instagram.com/reel/"+encodeURIComponent(c)+"/embed/";
+const fmt=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+"M":n>=1e3?Math.round(n/1e3)+"K":String(n||0);
+let admin=false,tab="board",lane="All",feed=[],board=[];
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1500)};
+const hh=()=>document.documentElement.style.setProperty("--hh",$("#hd").offsetHeight+"px");
+
+async function load(){
+ const b=await sb.from("pegs_scored").select("*").eq("status","approved").order("decided_at",{ascending:false});
+ board=b.data||[];
+ if(admin){const f=await sb.from("feed_today").select("*");feed=f.data||[];$("#nNew").textContent=feed.length||""}
+ chips();render();
+}
+function chips(){
+ const src=tab==="feed"?feed:board,ls=["All",...new Set(src.map(p=>p.lane).filter(Boolean))];
+ if(!ls.includes(lane))lane="All";
+ $("#chips").innerHTML=ls.map(l=>`<button class="${l===lane?"on":""}" data-l="${esc(l)}">${esc(l)}</button>`).join("");
+}
+const pass=p=>lane==="All"||p.lane===lane;
+function render(){
+ document.querySelectorAll(".pane").forEach(p=>p.style.display=p.id===tab?"block":"none");
+ document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+ tab==="feed"?renderFeed():renderBoard();hh();
+}
+function renderFeed(){
+ const list=feed.filter(pass),f=$("#feed");
+ if(!list.length){f.innerHTML='<div class="empty"><div><h2>Ubos na for today</h2><p>Babalik ang bagong pegs pag nakahanap ulit ang Muse.</p></div></div>';return}
+ f.innerHTML=list.map(p=>`<section class="slide" data-id="${p.id}">
+  <div class="phone"><div class="ph">Loading reel…</div><iframe data-src="${esc(emb(p.code))}" allow="autoplay; encrypted-media" title="Reel by ${esc(p.account)}"></iframe>
+   <span class="tag">${esc(p.lane||"Peg")}</span>
+   <div class="info"><b>@${esc(p.account)}</b><span class="pill">${fmt(p.views)} views</span><span class="pill">score ${esc(p.score)}</span>
+    ${p.hook?`<p>Hook: ${esc(p.hook)}</p>`:""}${p.why?`<p>${esc(p.why)}</p>`:""}${p.idea?`<p class="idea">hiessēnce: ${esc(p.idea)}</p>`:""}</div></div>
+  <div class="side">
+   <div><button class="ok" data-a="approved" aria-label="Approve">♥</button><span>Approve</span></div>
+   <div><button class="x" data-a="passed" aria-label="Pass">✕</button><span>Pass</span></div>
+   <div><a href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Open on Instagram">↗</a><span>IG</span></div>
+  </div></section>`).join("");
+ f.scrollTop=0;observe();
+}
+let io;
+function observe(){
+ io?.disconnect();
+ io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=e.target.querySelector("iframe");if(i&&!i.src)i.src=i.dataset.src}}),{root:$("#feed"),rootMargin:"100% 0px"});
+ document.querySelectorAll(".slide").forEach(s=>io.observe(s));
+}
+function renderBoard(){
+ const list=board.filter(pass);
+ $("#grid").innerHTML=list.length?list.map(p=>`<div class="pin">
+  <div class="frame"><iframe src="${esc(emb(p.code))}" loading="lazy" title="Reel by ${esc(p.account)}"></iframe></div>
+  <div class="meta"><span class="v">${fmt(p.views)}</span><b>@${esc(p.account)}</b>
+  ${p.hook?`<p class="hk">Hook: ${esc(p.hook)}</p>`:""}${p.why?`<p>${esc(p.why)}</p>`:""}${p.idea?`<p>hiessēnce: ${esc(p.idea)}</p>`:""}
+  <div class="row"><a href="${esc(p.url)}" target="_blank" rel="noopener">Open sa IG</a><button data-copy="${esc(p.url)}">Copy link</button>${admin?`<button data-un="${p.id}">Remove</button>`:""}</div></div></div>`).join(""):'<p class="note">Wala pang approved na pegs.</p>';
+}
+async function decide(id,status){
+ const s=document.querySelector(`.slide[data-id="${id}"]`),n=s?.nextElementSibling;
+ const {error}=await sb.from("pegs").update({status,decided_at:new Date().toISOString()}).eq("id",id);
+ if(error){toast("Hindi na save, subukan ulit");return}
+ toast(status==="approved"?"Approved, nasa Board na":"Pass");
+ feed=feed.filter(p=>p.id!=id);$("#nNew").textContent=feed.length||"";
+ if(status==="approved"){const r=await sb.from("pegs_scored").select("*").eq("id",id).single();if(r.data)board.unshift(r.data)}
+ if(n){n.scrollIntoView({behavior:"smooth"});setTimeout(()=>s.remove(),450)}else renderFeed();
+}
+$("#feed").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)decide(b.closest(".slide").dataset.id,b.dataset.a)});
+$("#grid").addEventListener("click",async e=>{
+ const c=e.target.closest("[data-copy]");
+ if(c){try{await navigator.clipboard.writeText(c.dataset.copy);toast("Link copied")}catch(_){toast(c.dataset.copy)}return}
+ const u=e.target.closest("[data-un]");
+ if(u){const {error}=await sb.from("pegs").update({status:"new",decided_at:null}).eq("id",u.dataset.un);if(!error){toast("Ibinalik sa Feed");load()}}
+});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;lane=b.dataset.l;chips();render()});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;lane="All";chips();render()});
+addEventListener("keydown",e=>{
+ if(tab!=="feed"||$("#login").style.display==="grid")return;
+ const f=$("#feed"),sl=[...document.querySelectorAll(".slide")],cur=sl.find(s=>Math.abs(s.offsetTop-f.scrollTop)<40);
+ if(!cur)return;
+ if(e.key==="ArrowRight")decide(cur.dataset.id,"approved");
+ if(e.key==="ArrowLeft")decide(cur.dataset.id,"passed");
+});
+const showLogin=v=>{$("#login").style.display=v?"grid":"none";$("#lmsg").textContent=""};
+$("#auth").onclick=async()=>{if(admin){await sb.auth.signOut();location.reload()}else showLogin(true)};
+$("#cl").onclick=()=>showLogin(false);
+$("#lf").addEventListener("submit",async e=>{
+ e.preventDefault();$("#lmsg").textContent="Sandali…";
+ const {error}=await sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});
+ if(error){$("#lmsg").textContent=/confirm/i.test(error.message)?"I confirm muna ang email mo, check ang inbox.":"Mali ang email o password."}else{showLogin(false);init()}
+});
+$("#su").onclick=async()=>{
+ const em=$("#em").value.trim(),pw=$("#pw").value;
+ if(pw.length<8){$("#lmsg").textContent="Lagyan ng password na 8 characters pataas, tapos pindutin ulit ito.";return}
+ const {error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
+ $("#lmsg").textContent=error?error.message:"Nagpadala ng confirmation email. I click ang link, tapos bumalik dito at mag log in.";
+};
+async function init(){
+ const {data}=await sb.auth.getSession();
+ const em=data.session?.user?.email;
+ admin=em===ADMIN;
+ $("#tabs").hidden=!admin;
+ $("#auth").textContent=admin?"Log out":"Pol login";
+ $("#who").textContent=admin?"Pol mode":"Peg Board";
+ tab=admin?"feed":"board";
+ await load();
+}
+addEventListener("resize",hh);hh();
+init();
+}
+</script>
+</body>
+</html>
